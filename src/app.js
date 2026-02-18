@@ -10,7 +10,7 @@ import { Scene } from './scene/scene.js';
 import { Model } from './scene/model.js';
 import { createBrush } from './sculpting/brush.js';
 import { Toolbar, ModelList } from './ui/toolbar.js';
-import { downloadOBJ } from './export/obj.js';
+import { downloadSceneOBJ } from './export/obj.js';
 import { loadOBJFromFile } from './loaders/obj-loader.js';
 import * as Primitives from './sculpting/primitives.js';
 import { vec3 } from 'https://cdn.jsdelivr.net/npm/gl-matrix@3.4.3/+esm';
@@ -99,11 +99,11 @@ async function init() {
     };
 
     toolbar.onExport = () => {
-        if (scene.selectedModel) {
-            downloadOBJ(scene.selectedModel.mesh, scene.selectedModel.name + '.obj');
-            console.log('Exported OBJ file');
+        if (scene.models.length > 0) {
+            downloadSceneOBJ(scene, 'scene.obj');
+            console.log(`Exported ${scene.models.length} model(s) to OBJ file`);
         } else {
-            alert('No model selected');
+            alert('No models to export');
         }
     };
 
