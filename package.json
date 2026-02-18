@@ -1,0 +1,15 @@
+{
+  "name": "webgl-sculpt",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "WebGL-based 3D sculpting tool",
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "vitest": "^1.6.0",
+    "gl-matrix": "^3.4.3"
+  }
+}
