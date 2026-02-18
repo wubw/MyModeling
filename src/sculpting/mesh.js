@@ -96,6 +96,17 @@ export class Mesh {
     }
 
     /**
+     * Clone this mesh
+     */
+    clone() {
+        return new Mesh(
+            new Float32Array(this.positions),
+            new Float32Array(this.normals),
+            new Uint32Array(this.indices)
+        );
+    }
+
+    /**
      * Recalculate normals for affected vertices
      * Uses area-weighted average of adjacent face normals
      */

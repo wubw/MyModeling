@@ -22,33 +22,128 @@
         #toolbar {
             display: flex;
             gap: 8px;
-            padding: 12px;
+            padding: 8px 12px;
             background: #2a2a2a;
             border-bottom: 1px solid #3a3a3a;
+            flex-wrap: wrap;
+            align-items: center;
         }
-        .brush-btn {
-            padding: 8px 16px;
+        .toolbar-section {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding-right: 12px;
+            border-right: 1px solid #444;
+            margin-right: 4px;
+        }
+        .toolbar-section:last-child {
+            border-right: none;
+            margin-left: auto;
+        }
+        .toolbar-label {
+            font-size: 11px;
+            color: #888;
+            margin-right: 4px;
+        }
+        .btn {
+            padding: 6px 12px;
             border: 1px solid #4a4a4a;
             background: #333;
             color: #fff;
             border-radius: 4px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 12px;
         }
-        .brush-btn:hover {
+        .btn:hover {
             background: #444;
         }
-        .brush-btn.active {
+        .btn.active {
             background: #0066cc;
             border-color: #0077ee;
         }
-        #export-btn {
-            margin-left: auto;
+        .btn.danger {
+            background: #5a2a2a;
+            border-color: #6a3a3a;
+        }
+        .btn.danger:hover {
+            background: #6a3a3a;
+        }
+        .btn.success {
             background: #2a5a2a;
             border-color: #3a6a3a;
         }
-        #export-btn:hover {
+        .btn.success:hover {
             background: #3a6a3a;
+        }
+        #main-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        #sidebar {
+            width: 200px;
+            background: #252525;
+            border-right: 1px solid #3a3a3a;
+            display: flex;
+            flex-direction: column;
+        }
+        #sidebar h3 {
+            padding: 8px 12px;
+            font-size: 12px;
+            color: #888;
+            border-bottom: 1px solid #3a3a3a;
+            margin: 0;
+        }
+        #model-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px;
+        }
+        .model-item {
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+        .model-item:hover {
+            background: #333;
+        }
+        .model-item.selected {
+            background: #0066cc;
+        }
+        #transform-panel {
+            padding: 8px;
+            border-top: 1px solid #3a3a3a;
+        }
+        #transform-panel h4 {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        .transform-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .transform-row label {
+            width: 60px;
+            font-size: 11px;
+            color: #aaa;
+        }
+        .transform-row input {
+            flex: 1;
+            background: #333;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 4px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            width: 40px;
+        }
+        .transform-row input:focus {
+            outline: none;
+            border-color: #0066cc;
         }
         #canvas-container {
             flex: 1;
@@ -62,35 +157,107 @@
         #bottom-bar {
             display: flex;
             gap: 24px;
-            padding: 12px 24px;
+            padding: 8px 24px;
             background: #2a2a2a;
             border-top: 1px solid #3a3a3a;
+            align-items: center;
         }
         .slider-group {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
         }
         .slider-group label {
-            font-size: 14px;
-            min-width: 70px;
+            font-size: 12px;
+            min-width: 60px;
         }
         .slider-group input[type="range"] {
-            width: 150px;
+            width: 120px;
+        }
+        #mode-indicator {
+            margin-left: auto;
+            font-size: 12px;
+            color: #888;
+        }
+        #mode-indicator span {
+            color: #0088ff;
+            font-weight: bold;
+        }
+        #file-input {
+            display: none;
         }
     </style>
 </head>
 <body>
     <div id="toolbar">
-        <button class="brush-btn active" data-brush="grab">Grab</button>
-        <button class="brush-btn" data-brush="smooth">Smooth</button>
-        <button class="brush-btn" data-brush="inflate">Inflate</button>
-        <button class="brush-btn" data-brush="flatten">Flatten</button>
-        <button class="brush-btn" id="export-btn">Export OBJ</button>
+        <!-- Primitives -->
+        <div class="toolbar-section">
+            <span class="toolbar-label">Add:</span>
+            <button class="btn" data-primitive="sphere">Sphere</button>
+            <button class="btn" data-primitive="cube">Cube</button>
+            <button class="btn" data-primitive="cylinder">Cylinder</button>
+            <button class="btn" data-primitive="cone">Cone</button>
+            <button class="btn" data-primitive="torus">Torus</button>
+            <button class="btn" data-primitive="plane">Plane</button>
+        </div>
+
+        <!-- File operations -->
+        <div class="toolbar-section">
+            <span class="toolbar-label">File:</span>
+            <button class="btn" id="load-obj-btn">Load OBJ</button>
+            <button class="btn success" id="export-btn">Export OBJ</button>
+            <input type="file" id="file-input" accept=".obj">
+        </div>
+
+        <!-- Brushes -->
+        <div class="toolbar-section">
+            <span class="toolbar-label">Brush:</span>
+            <button class="btn brush-btn active" data-brush="grab">Grab</button>
+            <button class="btn brush-btn" data-brush="smooth">Smooth</button>
+            <button class="btn brush-btn" data-brush="inflate">Inflate</button>
+            <button class="btn brush-btn" data-brush="flatten">Flatten</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="toolbar-section">
+            <button class="btn danger" id="delete-btn">Delete</button>
+            <button class="btn" id="duplicate-btn">Duplicate</button>
+        </div>
     </div>
-    <div id="canvas-container">
-        <canvas id="glcanvas"></canvas>
+
+    <div id="main-container">
+        <div id="sidebar">
+            <h3>MODELS</h3>
+            <div id="model-list"></div>
+            <div id="transform-panel">
+                <h4>TRANSFORM</h4>
+                <div class="transform-row">
+                    <label>Position X</label>
+                    <input type="number" id="pos-x" step="0.1" value="0">
+                </div>
+                <div class="transform-row">
+                    <label>Position Y</label>
+                    <input type="number" id="pos-y" step="0.1" value="0">
+                </div>
+                <div class="transform-row">
+                    <label>Position Z</label>
+                    <input type="number" id="pos-z" step="0.1" value="0">
+                </div>
+                <div class="transform-row">
+                    <label>Rotation Y</label>
+                    <input type="number" id="rot-y" step="5" value="0">
+                </div>
+                <div class="transform-row">
+                    <label>Scale</label>
+                    <input type="number" id="scale" step="0.1" value="1" min="0.1">
+                </div>
+            </div>
+        </div>
+        <div id="canvas-container">
+            <canvas id="glcanvas"></canvas>
+        </div>
     </div>
+
     <div id="bottom-bar">
         <div class="slider-group">
             <label>Radius:</label>
@@ -99,6 +266,9 @@
         <div class="slider-group">
             <label>Strength:</label>
             <input type="range" id="strength-slider" min="0.1" max="1.0" step="0.05" value="0.5">
+        </div>
+        <div id="mode-indicator">
+            Mode: <span id="current-mode">Sculpt</span>
         </div>
     </div>
     <script type="module" src="src/app.js"></script>
