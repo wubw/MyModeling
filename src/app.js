@@ -32,6 +32,12 @@ async function init() {
 
     // Create camera and renderer
     const camera = new OrbitCamera();
+    camera.setupControls();  // Initialize camera mouse controls
+
+    // Update camera matrices before creating renderer/picker
+    const aspectRatio = canvas.width / canvas.height;
+    camera.updateMatrices(aspectRatio);
+
     const renderer = new Renderer(shader, mesh, camera, matcapTexture);
 
     // Create picker and brush
@@ -96,7 +102,11 @@ async function init() {
         const y = (e.clientY - rect.top) * window.devicePixelRatio;
 
         const hit = picker.pick(x, y, canvas.width, canvas.height);
-        if (!hit) return;
+        if (!hit) {
+            console.log('No hit at', x, y);
+            return;
+        }
+        console.log('Hit at', hit.point);
 
         // Calculate stroke direction for grab brush
         let direction = vec3.fromValues(0, 0, 0);
@@ -118,11 +128,9 @@ async function init() {
         lastHitPoint = vec3.clone(hit.point);
     }
 
-    // Render loop
+    // Render loop - always render for now
     function render() {
-        if (renderer.needsRender()) {
-            renderer.render();
-        }
+        renderer.render();
         requestAnimationFrame(render);
     }
 
@@ -136,10 +144,11 @@ async function init() {
     console.log('WebGL Sculpt ready!');
     console.log('Controls:');
     console.log('  - Left click + drag: Sculpt');
-    console.log('  - Shift + left click drag: Orbit camera');
-    console.log('  - Middle click drag: Orbit camera');
+    console.log('  - Right click + drag: Orbit camera');
     console.log('  - Scroll: Zoom');
 
+    // Force initial render
+    renderer.markDirty();
     render();
 }
 
