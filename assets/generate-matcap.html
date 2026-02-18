@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate Matcap</title>
+</head>
+<body>
+    <h1>Matcap Generator</h1>
+    <canvas id="mc" width="256" height="256"></canvas>
+    <br>
+    <button onclick="download()">Download matcap.png</button>
+    <script>
+        const canvas = document.getElementById('mc');
+        const ctx = canvas.getContext('2d');
+        const size = 256;
+        const cx = size / 2;
+        const cy = size / 2;
+        const r = size / 2 - 10;
+
+        // Create radial gradient for sphere
+        const gradient = ctx.createRadialGradient(cx - r/3, cy - r/3, 0, cx, cy, r);
+        gradient.addColorStop(0, '#f0e6d8');  // Highlight
+        gradient.addColorStop(0.5, '#c4a882'); // Mid
+        gradient.addColorStop(1, '#6b5344');   // Shadow
+
+        ctx.fillStyle = '#3a3a3a';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        function download() {
+            const link = document.createElement('a');
+            link.download = 'matcap.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>
